@@ -1,0 +1,42 @@
+# Miscellaneous
+.DS_Store
+.classpath
+.cproject
+.project
+.settings/
+.idea/
+.vscode/
+flutter_*.png
+*.iml
+
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+.metadata
+.pubspec.lock
+
+# Build
+build/
+coverage/
+
+# IDE
+.fleet/
+
+# Generated
+flutter_*.png
+
+# Android/IntelliJ
+android/.gradle/
+android/local.properties
+android/**/build/
+
+# iOS
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/Generated.xcodeBuildSettings
+ios/Flutter/Generated.xcconfig
+ios/Pods/
+ios/.symlinks/
