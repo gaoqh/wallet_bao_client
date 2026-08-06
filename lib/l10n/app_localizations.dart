@@ -235,4 +235,9 @@ class AppLocalizations {
   String get filterAll => _messages.filterAll;
   String get filterIncome => _messages.filterIncome;
   String get filterExpense => _messages.filterExpense;
+  String get language => _messages.language;
+  String get currentLanguage => _messages.currentLanguage;
+  String get switchLanguage => _messages.switchLanguage;
+  String get languageChinese => _messages.languageChinese;
+  String get languageEnglish => _messages.languageEnglish;
 }

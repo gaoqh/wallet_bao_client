@@ -317,36 +317,41 @@ wallet_bao/
 
 ## 7. 截图
 
-> 运行项目后可在模拟器中截取以下截图保存到 `assets/images/` 目录。
-> 建议命名：`home.png`、`chart.png`、`deposit_flow.png`。
-
 ### 7.1 首页 Dashboard
+
+<p align="center">
+  <img src="assets/images/home.png" width="280" alt="首页" />
+  <img src="assets/images/home2.png" width="280" alt="首页详情" />
+</p>
+
 - 顶部用户信息栏（头像、欢迎语）
 - 余额卡片（¥ 8,888.88，带「眼睛」图标切换可见性）
 - 4 个快捷操作入口（存款、提款、转账、收款）
 - 近 7 天收支双折线趋势图表
 - 最近 5 条交易记录列表
 
-### 7.2 趋势图表
-- 双折线（收入绿色 + 支出红色）
-- 7 天数据，每日金额实时累加
-- 长按数据点显示详细数值
-- 初始数据覆盖最近 10 天的交易记录
+### 7.2 余额变化
 
-### 7.3 存款操作流程示例
+<p align="center">
+  <img src="assets/images/home_balance_changed.png" width="280" alt="余额变化" />
+</p>
+
+充值完成后返回首页，余额与交易记录自动刷新。
+
+### 7.3 存款操作流程
+
+<p align="center">
+  <img src="assets/images/deposit.png" width="280" alt="存款页" />
+  <img src="assets/images/deposit_alert.png" width="280" alt="确认弹窗" />
+  <img src="assets/images/deposit_success.png" width="280" alt="成功弹窗" />
+</p>
+
 1. **首页** → 点击「存款」快捷入口
 2. **存款页** → 选择银行卡 + 输入充值金额（或点击快捷金额）
 3. **确认对话框** → 显示完整操作信息
 4. **Loading 对话框** → 短暂加载
 5. **成功结果对话框** → 绿色 ✓ 图标 + 成功提示
 6. **返回首页** → 余额自动更新 + 新增交易记录可见 + 图表实时刷新
-
-### 7.4 提款操作流程示例
-1. 首页 → 点击「提款」快捷入口
-2. 提款页 → 选择到账银行卡 + 输入提现金额（或「全部提现」）
-3. 实时显示到账金额（¥ 金额 − ¥2 手续费）
-4. 点击「确认提现」 → 校验余额
-5. 成功对话框 → 显示到账金额和手续费明细
 
 ---
 

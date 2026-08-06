@@ -179,7 +179,6 @@ class _DepositScreenState extends State<DepositScreen> {
         buttonText: l10n.done,
         onButtonPressed: () {
           Navigator.of(context).pop();
-          Navigator.of(context).pop();
         },
       );
     } else {
@@ -189,6 +188,9 @@ class _DepositScreenState extends State<DepositScreen> {
         message: l10n.pleaseTryLater,
         isSuccess: false,
         buttonText: l10n.done,
+        onButtonPressed: () {
+          Navigator.of(context).pop();
+        },
       );
     }
   }

@@ -15,40 +15,50 @@ import 'screens/transfer_screen.dart';
 import 'screens/add_bank_card_screen.dart';
 import 'screens/transaction_detail_screen.dart';
 
-void main() {
-  runApp(const WalletBaoApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final provider = WalletProvider();
+  await provider.loadLanguage();
+  runApp(WalletBaoApp(provider: provider));
 }
 
 class WalletBaoApp extends StatelessWidget {
-  const WalletBaoApp({super.key});
+  final WalletProvider provider;
+
+  const WalletBaoApp({super.key, required this.provider});
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => WalletProvider(),
-      child: MaterialApp(
-        title: '钱包宝',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme,
-        localizationsDelegates: const [
-          AppLocalizationsDelegate(),
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('zh'),
-        home: const MainScreen(),
-        builder: (context, child) {
-          return child!;
-        },
-        routes: {
-          '/transactions': (context) => const TransactionsScreen(),
-          '/bank_cards': (context) => const BankCardsScreen(),
-          '/deposit': (context) => const DepositScreen(),
-          '/withdraw': (context) => const WithdrawScreen(),
-          '/transfer': (context) => const TransferScreen(),
-          '/add_bank_card': (context) => const AddBankCardScreen(),
+    return ChangeNotifierProvider.value(
+      value: provider,
+      child: Consumer<WalletProvider>(
+        builder: (context, provider, child) {
+          return MaterialApp(
+            title: '钱包宝',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.darkTheme,
+            localizationsDelegates: const [
+              AppLocalizationsDelegate(),
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: Locale(provider.languageCode),
+            home: const MainScreen(),
+            builder: (context, child) {
+              return child!;
+            },
+            routes: {
+              '/transactions': (context) => const TransactionsScreen(),
+              '/bank_cards': (context) => const BankCardsScreen(),
+              '/deposit': (context) => const DepositScreen(),
+              '/withdraw': (context) => const WithdrawScreen(),
+              '/transfer': (context) => const TransferScreen(),
+              '/add_bank_card': (context) => const AddBankCardScreen(),
+              '/language': (context) => const LanguageSettingsScreen(),
+            },
+          );
         },
       ),
     );
@@ -75,9 +85,6 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final provider = context.read<WalletProvider>();
-    final l10n = AppLocalizations.of(context);
-    provider.updateLanguage(l10n.locale.languageCode);
   }
 
   @override
@@ -190,6 +197,13 @@ class ProfileScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
+                  _buildListTile(l10n.language, Icons.language,
+                      subtitle: '${l10n.currentLanguage}：${provider.languageCode == 'zh' ? l10n.languageChinese : l10n.languageEnglish}',
+                      onTap: () {
+                    Navigator.push(context,
+                        MaterialPageRoute(builder: (_) => const LanguageSettingsScreen()));
+                  }),
+                  const Divider(height: 1),
                   _buildListTile(l10n.customerService, Icons.support_agent),
                   const Divider(height: 1),
                   _buildListTile(l10n.privacyPolicy, Icons.privacy_tip),
@@ -206,14 +220,107 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildListTile(String title, IconData icon) {
-    return ListTile(
-      leading: Icon(icon, color: AppTheme.accentColor),
-      title: Text(
-        title,
-        style: const TextStyle(color: AppTheme.textPrimary),
+  Widget _buildListTile(String title, IconData icon,
+      {String? subtitle, VoidCallback? onTap}) {
+    return Material(
+      color: Colors.transparent,
+      child: ListTile(
+        leading: Icon(icon, color: AppTheme.accentColor),
+        title: Text(
+          title,
+          style: const TextStyle(color: AppTheme.textPrimary),
+        ),
+        subtitle: subtitle != null
+            ? Text(
+                subtitle,
+                style: const TextStyle(color: AppTheme.hintColor, fontSize: 12),
+              )
+            : null,
+        trailing: const Icon(Icons.chevron_right, color: AppTheme.hintColor),
+        onTap: onTap,
       ),
-      trailing: const Icon(Icons.chevron_right, color: AppTheme.hintColor),
     );
+  }
+}
+
+class LanguageSettingsScreen extends StatelessWidget {
+  const LanguageSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<WalletProvider>();
+    final l10n = AppLocalizations.of(context);
+
+    return Scaffold(
+      backgroundColor: AppTheme.backgroundColor,
+      appBar: AppBar(
+        title: Text(l10n.switchLanguage),
+        backgroundColor: AppTheme.primaryColor,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _buildLanguageTile(
+            context: context,
+            title: l10n.languageChinese,
+            languageCode: 'zh',
+            isSelected: provider.languageCode == 'zh',
+            onTap: () => _switchLanguage(context, 'zh'),
+          ),
+          const SizedBox(height: 8),
+          _buildLanguageTile(
+            context: context,
+            title: l10n.languageEnglish,
+            languageCode: 'en',
+            isSelected: provider.languageCode == 'en',
+            onTap: () => _switchLanguage(context, 'en'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLanguageTile({
+    required BuildContext context,
+    required String title,
+    required String languageCode,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: isSelected
+              ? Border.all(color: AppTheme.primaryColor, width: 2)
+              : null,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                  color: isSelected ? AppTheme.primaryColor : AppTheme.textPrimary,
+                ),
+              ),
+            ),
+            if (isSelected)
+              const Icon(Icons.check_circle, color: AppTheme.primaryColor, size: 24),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _switchLanguage(BuildContext context, String languageCode) {
+    context.read<WalletProvider>().updateLanguage(languageCode);
+    Navigator.pop(context);
   }
 }

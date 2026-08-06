@@ -254,7 +254,6 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
         buttonText: l10n.done,
         onButtonPressed: () {
           Navigator.of(context).pop();
-          Navigator.of(context).pop();
         },
       );
     } else {
@@ -264,6 +263,9 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
         message: l10n.pleaseTryLater,
         isSuccess: false,
         buttonText: l10n.done,
+        onButtonPressed: () {
+          Navigator.of(context).pop();
+        },
       );
     }
   }

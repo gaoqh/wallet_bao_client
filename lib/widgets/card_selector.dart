@@ -68,7 +68,7 @@ class CardSelector extends StatelessWidget {
     return GestureDetector(
       onTap: () => onChanged(card.id),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
+        margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -113,7 +113,12 @@ class CardSelector extends StatelessWidget {
               ),
             ),
             if (isSelected)
-              const Icon(Icons.check_circle, color: AppTheme.primaryColor),
+              const Padding(
+                padding: EdgeInsets.only(left: 12),
+                child: Icon(Icons.check_circle, color: AppTheme.primaryColor),
+              ),
+            if (!isSelected)
+              const SizedBox(width: 0),
           ],
         ),
       ),

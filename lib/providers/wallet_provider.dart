@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/messages.dart';
 import '../models/transaction.dart';
 import '../models/bank_card.dart';
@@ -11,11 +12,14 @@ import '../services/mock_transaction_service.dart';
 /// - 维护账户余额 [_balance]
 /// - 维护交易流水列表 [_transactions]
 /// - 维护绑定的银行卡列表 [_bankCards]
+/// - 管理应用语言设置 [_languageCode]
 /// - 提供充值/提现/转账等业务方法
 ///
 /// 所有业务方法在操作完成后均调用 [notifyListeners]，
 /// 确保监听该 Provider 的 Widget 能实时响应数据变化。
 class WalletProvider extends ChangeNotifier {
+  static const String _languageKey = 'app_language';
+
   /// 当前账户余额
   double _balance = MockTransactionService.initialBalance;
 
@@ -25,15 +29,33 @@ class WalletProvider extends ChangeNotifier {
   /// 已绑定的银行卡列表
   final List<BankCard> _bankCards = [];
 
+  /// 当前语言代码
+  String _languageCode = 'zh';
+  String get languageCode => _languageCode;
+
   /// 用户信息
   Messages _messages = Messages.of('zh');
   String get userName => _messages.defaultUserName;
   String get userId => _messages.defaultUserId;
 
-  /// 更新语言设置
-  void updateLanguage(String languageCode) {
+  /// 更新语言设置并持久化
+  Future<void> updateLanguage(String languageCode) async {
+    _languageCode = languageCode;
     _messages = Messages.of(languageCode);
     notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_languageKey, languageCode);
+  }
+
+  /// 从本地缓存加载语言设置
+  Future<void> loadLanguage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedLanguage = prefs.getString(_languageKey);
+    if (savedLanguage != null && savedLanguage.isNotEmpty) {
+      _languageCode = savedLanguage;
+      _messages = Messages.of(savedLanguage);
+      notifyListeners();
+    }
   }
 
   // —— Getters：返回不可修改视图，防止外部直接修改内部状态 ——

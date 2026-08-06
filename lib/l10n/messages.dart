@@ -165,6 +165,11 @@ abstract class Messages {
   String get filterAll;
   String get filterIncome;
   String get filterExpense;
+  String get language;
+  String get currentLanguage;
+  String get switchLanguage;
+  String get languageChinese;
+  String get languageEnglish;
 
   factory Messages.of(String languageCode) {
     switch (languageCode) {
@@ -520,6 +525,16 @@ class _EnMessages implements Messages {
   String get filterIncome => 'Income';
   @override
   String get filterExpense => 'Expense';
+  @override
+  String get language => 'Language';
+  @override
+  String get currentLanguage => 'Current';
+  @override
+  String get switchLanguage => 'Switch Language';
+  @override
+  String get languageChinese => 'Chinese';
+  @override
+  String get languageEnglish => 'English';
 }
 
 class _ZhMessages implements Messages {
@@ -861,4 +876,14 @@ class _ZhMessages implements Messages {
   String get filterIncome => '收入';
   @override
   String get filterExpense => '支出';
+  @override
+  String get language => '语言';
+  @override
+  String get currentLanguage => '当前';
+  @override
+  String get switchLanguage => '切换语言';
+  @override
+  String get languageChinese => '中文';
+  @override
+  String get languageEnglish => 'English';
 }

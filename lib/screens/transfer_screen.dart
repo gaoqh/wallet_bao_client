@@ -340,7 +340,6 @@ class _TransferScreenState extends State<TransferScreen> {
         buttonText: l10n.done,
         onButtonPressed: () {
           Navigator.of(context).pop();
-          Navigator.of(context).pop();
         },
       );
     } else {
@@ -350,6 +349,9 @@ class _TransferScreenState extends State<TransferScreen> {
         message: l10n.pleaseTryLater,
         isSuccess: false,
         buttonText: l10n.done,
+        onButtonPressed: () {
+          Navigator.of(context).pop();
+        },
       );
     }
   }

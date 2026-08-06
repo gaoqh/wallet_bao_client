@@ -22,38 +22,8 @@ class _AddBankCardScreenState extends State<AddBankCardScreen> {
   String _selectedBank = '';
   String _selectedValidity = '';
 
-  final List<String> _validityOptions = [
-    '01/26',
-    '02/26',
-    '03/26',
-    '04/26',
-    '05/26',
-    '06/26',
-    '07/26',
-    '08/26',
-    '09/26',
-    '10/26',
-    '11/26',
-    '12/26',
-    '01/27',
-    '02/27',
-    '03/27',
-    '04/27',
-    '05/27',
-    '06/27',
-    '07/27',
-    '08/27',
-    '09/27',
-    '10/27',
-    '11/27',
-    '12/27',
-    '01/28',
-    '02/28',
-    '03/28',
-    '04/28',
-    '05/28',
-    '06/28',
-  ];
+  final DateTime _firstDate = DateTime.now();
+  final DateTime _lastDate = DateTime(DateTime.now().year + 3, 12, 31);
 
   @override
   void dispose() {
@@ -142,6 +112,8 @@ class _AddBankCardScreenState extends State<AddBankCardScreen> {
       l10n.bankCmb,
       l10n.bankBocom,
     ];
+    final allBanks = [...bankOptions, l10n.otherBank];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -155,18 +127,48 @@ class _AddBankCardScreenState extends State<AddBankCardScreen> {
         ),
         const SizedBox(height: 12),
         Container(
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ...bankOptions.map((bank) => _buildBankChip(bank)),
-              _buildBankChip(l10n.otherBank),
-            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final chipWidth = (constraints.maxWidth - 8) / 2;
+              final rows = <Widget>[];
+              for (var i = 0; i < allBanks.length; i += 2) {
+                final isLastRowOdd = i + 1 >= allBanks.length;
+                rows.add(
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: isLastRowOdd
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: chipWidth,
+                                child: _buildBankChip(allBanks[i]),
+                              ),
+                            ],
+                          )
+                        : Row(
+                            children: [
+                              SizedBox(
+                                width: chipWidth,
+                                child: _buildBankChip(allBanks[i]),
+                              ),
+                              const SizedBox(width: 8),
+                              SizedBox(
+                                width: chipWidth,
+                                child: _buildBankChip(allBanks[i + 1]),
+                              ),
+                            ],
+                          ),
+                  ),
+                );
+              }
+              return Column(children: rows);
+            },
           ),
         ),
       ],
@@ -182,7 +184,7 @@ class _AddBankCardScreenState extends State<AddBankCardScreen> {
         });
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected
               ? AppTheme.primaryColor.withOpacity(0.1)
@@ -192,6 +194,7 @@ class _AddBankCardScreenState extends State<AddBankCardScreen> {
             color: isSelected ? AppTheme.primaryColor : Colors.transparent,
           ),
         ),
+        alignment: Alignment.center,
         child: Text(
           bank,
           style: TextStyle(
@@ -251,89 +254,152 @@ class _AddBankCardScreenState extends State<AddBankCardScreen> {
   }
 
   Widget _buildValidityAndCvv(AppLocalizations l10n) {
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.validityPeriod,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    isExpanded: true,
-                    value: _selectedValidity.isEmpty ? null : _selectedValidity,
-                    hint: Text(
-                      l10n.pleaseSelectValidity,
-                      style: const TextStyle(color: AppTheme.hintColor),
-                    ),
-                    items: _validityOptions.map((e) {
-                      return DropdownMenuItem(
-                        value: e,
-                        child: Text(e),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        _selectedValidity = value ?? '';
-                      });
-                    },
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.cvv,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: TextField(
-                  controller: _cvvController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(3),
-                  ],
-                decoration: InputDecoration(
-                    hintText: l10n.cvvPlaceholder,
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(vertical: 14),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        _buildValidityField(l10n),
+        const SizedBox(height: 16),
+        _buildCvvField(l10n),
       ],
     );
+  }
+
+  Widget _buildValidityField(AppLocalizations l10n) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.validityPeriod,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppTheme.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          GestureDetector(
+            onTap: () => _selectValidityDate(),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              decoration: BoxDecoration(
+                color: AppTheme.backgroundColor,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _selectedValidity.isEmpty
+                          ? l10n.pleaseSelectValidity
+                          : _selectedValidity,
+                      style: TextStyle(
+                        color: _selectedValidity.isEmpty
+                            ? AppTheme.hintColor
+                            : AppTheme.textPrimary,
+                      ),
+                    ),
+                  ),
+                  const Icon(Icons.calendar_month, size: 20, color: AppTheme.hintColor),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCvvField(AppLocalizations l10n) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.cvv,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppTheme.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _cvvController,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(3),
+            ],
+            decoration: InputDecoration(
+              hintText: l10n.cvvPlaceholder,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide.none,
+              ),
+              filled: true,
+              fillColor: AppTheme.backgroundColor,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 14,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _selectValidityDate() async {
+    final initialDate = _selectedValidity.isEmpty
+        ? DateTime.now()
+        : _parseValidity(_selectedValidity);
+    final safeInitialDate = initialDate.isBefore(_firstDate) ? _firstDate : initialDate;
+
+    final selectedDate = await showDatePicker(
+      context: context,
+      firstDate: _firstDate,
+      lastDate: _lastDate,
+      initialDate: safeInitialDate,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppTheme.primaryColor,
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: AppTheme.textPrimary,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (selectedDate != null && mounted) {
+      final month = selectedDate.month.toString().padLeft(2, '0');
+      final year = selectedDate.year.toString().substring(2);
+      setState(() {
+        _selectedValidity = '$month/$year';
+      });
+    }
+  }
+
+  DateTime _parseValidity(String validity) {
+    final parts = validity.split('/');
+    if (parts.length == 2) {
+      final month = int.parse(parts[0]);
+      final year = 2000 + int.parse(parts[1]);
+      return DateTime(year, month);
+    }
+    return DateTime.now();
   }
 
   Widget _buildTip(String text) {
@@ -410,7 +476,6 @@ class _AddBankCardScreenState extends State<AddBankCardScreen> {
         isSuccess: true,
         buttonText: l10n.done,
         onButtonPressed: () {
-          Navigator.of(context).pop();
           Navigator.of(context).pop();
         },
       );
