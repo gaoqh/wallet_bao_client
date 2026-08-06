@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'l10n/app_localizations.dart';
+import 'app_constants.dart';
 import 'theme/app_theme.dart';
 import 'providers/wallet_provider.dart';
 import 'screens/home_screen.dart';
@@ -26,7 +30,18 @@ class WalletBaoApp extends StatelessWidget {
         title: '钱包宝',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.darkTheme,
+        localizationsDelegates: const [
+          AppLocalizationsDelegate(),
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('zh'),
         home: const MainScreen(),
+        builder: (context, child) {
+          return child!;
+        },
         routes: {
           '/transactions': (context) => const TransactionsScreen(),
           '/bank_cards': (context) => const BankCardsScreen(),
@@ -58,55 +73,67 @@ class _MainScreenState extends State<MainScreen> {
   ];
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final provider = context.read<WalletProvider>();
+    final l10n = AppLocalizations.of(context);
+    provider.updateLanguage(l10n.locale.languageCode);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
-      body: _screens[_currentIndex],
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppTheme.cardColor,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 10,
-              offset: Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
-          backgroundColor: AppTheme.cardColor,
-          selectedItemColor: AppTheme.accentColor,
-          unselectedItemColor: AppTheme.hintColor,
-          type: BottomNavigationBarType.fixed,
-          elevation: 0,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: '首页',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.receipt_long_outlined),
-              activeIcon: Icon(Icons.receipt_long),
-              label: '交易',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.credit_card_outlined),
-              activeIcon: Icon(Icons.credit_card),
-              label: '银行卡',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: '我的',
-            ),
-          ],
+    final l10n = AppLocalizations.of(context);
+    return ScaffoldMessenger(
+      key: rootScaffoldKey,
+      child: Scaffold(
+        backgroundColor: AppTheme.backgroundColor,
+        body: _screens[_currentIndex],
+        bottomNavigationBar: Container(
+          decoration: const BoxDecoration(
+            color: AppTheme.cardColor,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 10,
+                offset: Offset(0, -2),
+              ),
+            ],
+          ),
+          child: BottomNavigationBar(
+            currentIndex: _currentIndex,
+            onTap: (index) {
+              setState(() {
+                _currentIndex = index;
+              });
+            },
+            backgroundColor: AppTheme.cardColor,
+            selectedItemColor: AppTheme.accentColor,
+            unselectedItemColor: AppTheme.hintColor,
+            type: BottomNavigationBarType.fixed,
+            elevation: 0,
+            items: [
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.home_outlined),
+                activeIcon: const Icon(Icons.home),
+                label: l10n.navHome,
+              ),
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.receipt_long_outlined),
+                activeIcon: const Icon(Icons.receipt_long),
+                label: l10n.navTransactions,
+              ),
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.credit_card_outlined),
+                activeIcon: const Icon(Icons.credit_card),
+                label: l10n.navBankCards,
+              ),
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.person_outline),
+                activeIcon: const Icon(Icons.person),
+                label: l10n.navProfile,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -119,10 +146,11 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<WalletProvider>();
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('我的'),
+        title: Text(l10n.navProfile),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -150,7 +178,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'ID: ${provider.userId}',
+              l10n.userID(provider.userId),
               style: const TextStyle(color: AppTheme.hintColor),
             ),
             const SizedBox(height: 32),
@@ -162,13 +190,13 @@ class ProfileScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  _buildListTile(Icons.support_agent, '客服中心'),
+                  _buildListTile(l10n.customerService, Icons.support_agent),
                   const Divider(height: 1),
-                  _buildListTile(Icons.privacy_tip, '隐私政策'),
+                  _buildListTile(l10n.privacyPolicy, Icons.privacy_tip),
                   const Divider(height: 1),
-                  _buildListTile(Icons.info_outline, '关于钱包宝'),
+                  _buildListTile(l10n.aboutWalletBao, Icons.info_outline),
                   const Divider(height: 1),
-                  _buildListTile(Icons.settings_outlined, '设置'),
+                  _buildListTile(l10n.settings, Icons.settings_outlined),
                 ],
               ),
             ),
@@ -178,7 +206,7 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildListTile(IconData icon, String title) {
+  Widget _buildListTile(String title, IconData icon) {
     return ListTile(
       leading: Icon(icon, color: AppTheme.accentColor),
       title: Text(

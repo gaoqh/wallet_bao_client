@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/wallet_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/balance_display.dart';
+import '../widgets/amount_input_field.dart';
 import '../widgets/app_dialogs.dart';
 
 class TransferScreen extends StatefulWidget {
@@ -12,28 +15,31 @@ class TransferScreen extends StatefulWidget {
 }
 
 class _TransferScreenState extends State<TransferScreen> {
-  final _receiverController = TextEditingController();
   final _amountController = TextEditingController();
-  final _noteController = TextEditingController();
+  final _receiverController = TextEditingController();
+  final _remarkController = TextEditingController();
   bool _userVerified = false;
-  bool _isVerifying = false;
+  String _verifiedUserName = '';
 
   @override
   void dispose() {
-    _receiverController.dispose();
     _amountController.dispose();
-    _noteController.dispose();
+    _receiverController.dispose();
+    _remarkController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<WalletProvider>();
+    final amount = double.tryParse(_amountController.text) ?? 0;
+    final isEnabled = _userVerified && amount > 0;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('转账'),
+        title: Text(l10n.transfer),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -42,7 +48,10 @@ class _TransferScreenState extends State<TransferScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildBalanceDisplay(provider),
+            BalanceDisplay(
+              label: l10n.transferAccountBalance,
+              balance: provider.balance,
+            ),
             const SizedBox(height: 24),
             _buildReceiverInput(),
             if (_userVerified) ...[
@@ -50,61 +59,45 @@ class _TransferScreenState extends State<TransferScreen> {
               _buildVerifiedUserInfo(),
             ],
             const SizedBox(height: 16),
-            _buildAmountInput(),
+            AmountInputField(
+              controller: _amountController,
+              label: l10n.transfer,
+              onChanged: (_) => setState(() {}),
+            ),
             const SizedBox(height: 16),
-            _buildNoteInput(),
-            const SizedBox(height: 32),
-            _buildConfirmButton(),
+            _buildRemarkInput(),
+            const SizedBox(height: 20),
+            _buildTip(l10n.transferOutTip),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                onPressed: isEnabled && amount <= provider.balance
+                    ? () => _handleSubmit()
+                    : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryColor,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: AppTheme.hintColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: Text(
+                  l10n.confirmTransfer,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBalanceDisplay(WalletProvider provider) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
-              Text(
-                '账户余额',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-              SizedBox(height: 8),
-              Text(
-                '¥',
-                style: TextStyle(
-                  fontSize: 20,
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-            ],
-          ),
-          Text(
-            '¥${provider.balance.toStringAsFixed(2)}',
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildReceiverInput() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -114,9 +107,9 @@ class _TransferScreenState extends State<TransferScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '收款人',
-            style: TextStyle(
+          Text(
+            l10n.receiver,
+            style: const TextStyle(
               fontSize: 14,
               color: AppTheme.textSecondary,
             ),
@@ -125,45 +118,44 @@ class _TransferScreenState extends State<TransferScreen> {
           Row(
             children: [
               Expanded(
-                child: TextFormField(
+                child: TextField(
                   controller: _receiverController,
-                  decoration: const InputDecoration(
-                    labelText: '手机号或用户名',
-                    hintText: '请输入手机号或用户名',
+                  decoration: InputDecoration(
+                    hintText: l10n.enterPhoneOrUsername,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide.none,
+                    ),
+                    filled: true,
+                    fillColor: AppTheme.backgroundColor,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                   ),
                   onChanged: (value) {
-                    setState(() {
-                      _userVerified = false;
-                    });
+                    if (_userVerified) {
+                      setState(() {
+                        _userVerified = false;
+                        _verifiedUserName = '';
+                      });
+                    }
                   },
                 ),
               ),
               const SizedBox(width: 12),
               SizedBox(
-                height: 44,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: () => _verifyUser(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.accentColor,
+                    backgroundColor: AppTheme.primaryColor,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: _isVerifying
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text(
-                          '验证',
-                          style: TextStyle(fontSize: 14),
-                        ),
+                  child: Text(l10n.verify),
                 ),
               ),
             ],
@@ -174,53 +166,54 @@ class _TransferScreenState extends State<TransferScreen> {
   }
 
   Widget _buildVerifiedUserInfo() {
+    final l10n = AppLocalizations.of(context);
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.accentColor.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(10),
+        color: AppTheme.primaryColor.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppTheme.primaryColor.withOpacity(0.3)),
       ),
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: const BoxDecoration(
-              color: AppTheme.accentColor,
-              shape: BoxShape.circle,
+          CircleAvatar(
+            backgroundColor: AppTheme.primaryColor,
+            child: Text(
+              _verifiedUserName[0],
+              style: const TextStyle(color: Colors.white),
             ),
-            child: const Icon(Icons.person, color: Colors.white, size: 20),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '用户存在',
-                  style: TextStyle(
+                  _verifiedUserName,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimary,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
-                  '收款人验证成功',
-                  style: TextStyle(
+                  l10n.receiverVerified,
+                  style: const TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.primaryColor,
                   ),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.verified, color: AppTheme.accentColor),
+          const Icon(Icons.check_circle, color: AppTheme.primaryColor),
         ],
       ),
     );
   }
 
-  Widget _buildAmountInput() {
+  Widget _buildRemarkInput() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -230,197 +223,134 @@ class _TransferScreenState extends State<TransferScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '转账金额',
-            style: TextStyle(
+          Text(
+            l10n.remark,
+            style: const TextStyle(
               fontSize: 14,
               color: AppTheme.textSecondary,
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                '¥',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
-                ),
+          TextField(
+            controller: _remarkController,
+            maxLines: 2,
+            decoration: InputDecoration(
+              hintText: l10n.addRemark,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide.none,
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextFormField(
-                  controller: _amountController,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  style: const TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
-                  ),
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                    hintText: '0.00',
-                    hintStyle: TextStyle(color: AppTheme.hintColor),
-                  ),
-                  onChanged: (value) {
-                    setState(() {});
-                  },
-                ),
-              ),
-            ],
+              filled: true,
+              fillColor: AppTheme.backgroundColor,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildNoteInput() {
+  Widget _buildTip(String text) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.orange.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(8),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Text(
-                '备注',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppTheme.textSecondary,
-                ),
+          const Icon(Icons.info_outline, size: 18, color: Colors.orange),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textSecondary,
               ),
-              const Spacer(),
-              Text(
-                '${_noteController.text.length}/50',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppTheme.hintColor,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _noteController,
-            maxLength: 50,
-            decoration: const InputDecoration(
-              hintText: '添加备注（选填）',
-              counterText: '',
             ),
-            maxLines: 2,
-            onChanged: (value) {
-              setState(() {});
-            },
           ),
         ],
       ),
     );
   }
 
-  Widget _buildConfirmButton() {
-    final amount = double.tryParse(_amountController.text) ?? 0;
-    final isEnabled = _userVerified && amount > 0;
-
-    return SizedBox(
-      width: double.infinity,
-      height: 50,
-      child: ElevatedButton(
-        onPressed: isEnabled ? () => _handleTransfer() : null,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isEnabled ? AppTheme.primaryColor : AppTheme.hintColor,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-        child: Text(
-          amount > 0 ? '确认转账 ¥${amount.toStringAsFixed(2)}' : '确认转账',
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
-      ),
-    );
-  }
-
-  void _verifyUser() {
-    final receiver = _receiverController.text.trim();
-    if (receiver.isEmpty) {
-      showAppSnackBar(context, '请输入手机号或用户名', isError: true);
+  void _verifyUser() async {
+    final l10n = AppLocalizations.of(context);
+    final phoneOrUsername = _receiverController.text.trim();
+    if (phoneOrUsername.isEmpty) {
+      showAppSnackBar(context, l10n.enterPhoneOrUsername, isError: true);
       return;
     }
-
+    showLoadingDialog(context);
+    await Future.delayed(const Duration(milliseconds: 500));
+    if (!mounted) return;
+    Navigator.of(context).pop();
     setState(() {
-      _isVerifying = true;
+      _userVerified = true;
+      _verifiedUserName = '${l10n.userPrefix}$phoneOrUsername';
     });
-
-    Future.delayed(const Duration(milliseconds: 500), () {
-      setState(() {
-        _isVerifying = false;
-        _userVerified = true;
-      });
-      showAppSnackBar(context, '用户验证成功');
-    });
+    showAppSnackBar(context, l10n.userVerifiedSuccess);
   }
 
-  void _handleTransfer() {
-    final receiver = _receiverController.text.trim();
+  void _handleSubmit() async {
+    final l10n = AppLocalizations.of(context);
+    final provider = context.read<WalletProvider>();
     final amount = double.tryParse(_amountController.text) ?? 0;
-    final note = _noteController.text.trim();
 
     if (!_userVerified) {
-      showAppSnackBar(context, '请先验证收款人', isError: true);
+      showAppSnackBar(context, l10n.pleaseVerifyReceiverFirst, isError: true);
       return;
     }
 
     if (amount <= 0) {
-      showAppSnackBar(context, '请输入有效金额', isError: true);
+      showAppSnackBar(context, l10n.pleaseEnterValidAmount, isError: true);
       return;
     }
 
-    final provider = context.read<WalletProvider>();
     if (amount > provider.balance) {
-      showAppSnackBar(context, '余额不足，无法转账', isError: true);
+      showAppSnackBar(context, l10n.insufficientBalanceForTransfer, isError: true);
       return;
     }
 
-    showConfirmDialog(
+    final confirmed = await showConfirmDialog(
       context: context,
-      title: '确认转账',
-      message: '将向 $receiver 转账 ¥${amount.toStringAsFixed(2)}，是否确认？',
-    ).then((confirmed) {
-      if (confirmed == true) {
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (context) => const Center(
-            child: CircularProgressIndicator(color: AppTheme.primaryColor),
-          ),
+      title: l10n.confirmTransferTitle,
+      message: l10n.confirmTransferMessage(_verifiedUserName, amount),
+      confirmLabel: l10n.confirmTransfer,
+    );
+
+    if (confirmed == null || !confirmed) return;
+
+    final remark = _remarkController.text.trim();
+    final success = provider.transfer(
+          amount: amount,
+          counterparty: _verifiedUserName,
+          note: remark.isEmpty ? null : remark,
         );
 
-        Future.delayed(const Duration(seconds: 1), () {
-          Navigator.pop(context);
+    if (!mounted) return;
 
-          final provider = context.read<WalletProvider>();
-          final success = provider.transfer(
-            amount: amount,
-            counterparty: receiver,
-            note: note.isEmpty ? null : note,
-          );
-
-          if (success) {
-            showAppSnackBar(context, '转账成功！');
-            Navigator.pop(context);
-          } else {
-            showAppSnackBar(context, '转账失败，请稍后重试', isError: true);
-          }
-        });
-      }
-    });
+    if (success) {
+      showResultDialog(
+        context: context,
+        title: l10n.transferSuccess,
+        message: l10n.transferredAmount(_verifiedUserName, amount),
+        isSuccess: true,
+        buttonText: l10n.done,
+        onButtonPressed: () {
+          Navigator.of(context).pop();
+          Navigator.of(context).pop();
+        },
+      );
+    } else {
+      showResultDialog(
+        context: context,
+        title: l10n.transferFailed,
+        message: l10n.pleaseTryLater,
+        isSuccess: false,
+        buttonText: l10n.done,
+      );
+    }
   }
 }

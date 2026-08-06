@@ -1,0 +1,225 @@
+{
+  "@@locale": "en",
+  "appTitle": "Wallet Bao",
+  "navHome": "Home",
+  "navTransactions": "Transactions",
+  "navBankCards": "Cards",
+  "navProfile": "Profile",
+  "welcomeBack": "Welcome back, enjoy your experience",
+  "accountBalance": "Account Balance",
+  "availableBalance": "Available balance, updated in real time",
+  "vip": "VIP",
+  "deposit": "Deposit",
+  "withdraw": "Withdraw",
+  "transfer": "Transfer",
+  "bindCard": "Add Card",
+  "recentTransactions": "Recent Transactions",
+  "viewAll": "View All",
+  "noTransactions": "No transactions yet",
+  "simulateReceive": "Simulate Incoming",
+  "amount": "Amount",
+  "otherPersonName": "Sender Name",
+  "enterOtherPersonName": "Enter sender name",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "pleaseEnterValidAmount": "Please enter a valid amount",
+  "pleaseEnterOtherPersonName": "Please enter sender name",
+  "receivedTransfer": "Received ¥{amount} transfer",
+  "{amount}@receivedTransfer": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "currentBalance": "Current Balance",
+  "rechargeAmount": "Recharge Amount",
+  "selectPaymentCard": "Select Payment Card",
+  "expectedArrivalTime": "Estimated arrival: within 2 hours, actual time depends on bank processing",
+  "confirmRecharge": "Confirm Recharge",
+  "singleRechargeLimit": "Single recharge cannot exceed ¥50,000",
+  "pleaseSelectPaymentCard": "Please select a payment card",
+  "confirmRechargeTitle": "Confirm Recharge",
+  "confirmRechargeMessage": "Recharge ¥{amount} to Wallet Bao, confirm?",
+  "{amount}@confirmRechargeMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "rechargeSuccess": "Recharge Successful",
+  "arrivedAmount": "¥{amount} has arrived",
+  "{amount}@arrivedAmount": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "rechargeFailed": "Recharge Failed",
+  "pleaseTryLater": "Please try again later",
+  "withdrawableBalance": "Available for Withdrawal",
+  "withdrawAmount": "Withdrawal Amount",
+  "withdrawExceedsBalance": "Withdrawal amount cannot exceed available balance",
+  "insufficientAvailableBalance": "Insufficient available balance",
+  "withdrawAll": "Withdraw All",
+  "selectReceiveCard": "Select Receiving Card",
+  "handlingFee": "Handling Fee",
+  "actualArrivalAmount": "Actual Arrival Amount",
+  "confirmWithdraw": "Confirm Withdrawal",
+  "confirmWithdrawWithAmount": "Withdraw ¥{amount}",
+  "{amount}@confirmWithdrawWithAmount": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "withdrawExceedsBalanceMsg": "Withdrawal amount cannot exceed available balance ¥{balance}",
+  "{balance}@withdrawExceedsBalanceMsg": {
+    "placeholders": {
+      "balance": {}
+    }
+  },
+  "withdrawAmountMustExceedFee": "Withdrawal amount must exceed the fee ¥{fee}",
+  "{fee}@withdrawAmountMustExceedFee": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
+  "pleaseSelectReceiveCard": "Please select a receiving card",
+  "confirmWithdrawTitle": "Confirm Withdrawal",
+  "confirmWithdrawMessage": "Withdraw ¥{amount} from Wallet Bao (arrival ¥{netAmount}), confirm?",
+  "{amount}@confirmWithdrawMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "{netAmount}@confirmWithdrawMessage": {
+    "placeholders": {
+      "netAmount": {}
+    }
+  },
+  "withdrawSuccess": "Withdrawal Successful",
+  "arrivalIn2Hours": "Estimated arrival within 2 hours\nArrival amount ¥{netAmount}",
+  "{netAmount}@arrivalIn2Hours": {
+    "placeholders": {
+      "netAmount": {}
+    }
+  },
+  "withdrawFailed": "Withdrawal Failed",
+  "transferAccountBalance": "Account Balance",
+  "receiver": "Receiver",
+  "phoneOrUsername": "Phone or Username",
+  "enterPhoneOrUsername": "Enter phone or username",
+  "verify": "Verify",
+  "userExists": "User Found",
+  "receiverVerified": "Receiver verified successfully",
+  "remark": "Remark",
+  "addRemark": "Add remark (optional)",
+  "confirmTransfer": "Confirm Transfer",
+  "confirmTransferWithAmount": "Transfer ¥{amount}",
+  "{amount}@confirmTransferWithAmount": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "userVerifiedSuccess": "User verified successfully",
+  "pleaseVerifyReceiverFirst": "Please verify the receiver first",
+  "insufficientBalanceForTransfer": "Insufficient balance for transfer",
+  "confirmTransferTitle": "Confirm Transfer",
+  "confirmTransferMessage": "Transfer ¥{amount} to {receiver}, confirm?",
+  "{receiver}@confirmTransferMessage": {
+    "placeholders": {
+      "receiver": {}
+    }
+  },
+  "{amount}@confirmTransferMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "transferSuccess": "Transfer Successful",
+  "transferredAmount": "Transferred ¥{amount} to {receiver}",
+  "{receiver}@transferredAmount": {
+    "placeholders": {
+      "receiver": {}
+    }
+  },
+  "{amount}@transferredAmount": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "transferFailed": "Transfer Failed",
+  "transactionRecords": "Transaction Records",
+  "searchTransaction": "Search by description or counterparty",
+  "all": "All",
+  "income": "Income",
+  "expense": "Expense",
+  "refreshedLatestRecords": "Latest transactions refreshed",
+  "bankCardManagement": "Card Management",
+  "addNewBankCard": "Add New Card",
+  "bankInfoEncrypted": "Your card information is encrypted and protected",
+  "confirmDelete": "Confirm Delete",
+  "confirmDeleteMessage": "Delete {bankName} card? This action cannot be undone.",
+  "{bankName}@confirmDeleteMessage": {
+    "placeholders": {
+      "bankName": {}
+    }
+  },
+  "bankCardDeleted": "Card deleted",
+  "addBankCard": "Add Bank Card",
+  "selectBank": "Select Bank",
+  "otherBank": "Other Bank",
+  "enterBankName": "Enter bank name",
+  "suchAsBankName": "e.g. SPD Bank",
+  "cardNumber": "Card Number",
+  "enterCardNumber": "Enter card number",
+  "holderName": "Cardholder Name",
+  "enterHolderName": "Enter cardholder name",
+  "validityPeriod": "Validity",
+  "pleaseSelectValidity": "Select validity",
+  "cvv": "CVV",
+  "bankInfoEncryptedForPayment": "Your card info is encrypted and used only for payment verification",
+  "confirmAdd": "Confirm Add",
+  "pleaseSelectBank": "Please select a bank",
+  "enterCorrectCardNumber": "Please enter a valid 16-digit card number",
+  "pleaseEnterHolderName": "Please enter cardholder name",
+  "enterCorrectCvv": "Please enter a valid CVV",
+  "bankCardAddedSuccess": "Card added successfully! Valid until {expiry}",
+  "{expiry}@bankCardAddedSuccess": {
+    "placeholders": {
+      "expiry": {}
+    }
+  },
+  "bankCardAddFailed": "Card addition failed, please check the info",
+  "transactionDetail": "Transaction Detail",
+  "transactionType": "Type",
+  "transactionDesc": "Description",
+  "transactionAmount": "Amount",
+  "transactionTime": "Time",
+  "counterpartyInfo": "Counterparty",
+  "relatedBankCard": "Related Card",
+  "transactionRemark": "Remark",
+  "transactionStatus": "Status",
+  "transactionId": "Transaction ID",
+  "friendlyReminder": "Tips",
+  "depositTip": "Recharge usually arrives within 2 hours. Please contact support if needed.",
+  "withdrawTip": "Withdrawal usually arrives within 2 hours. Max limit ¥50,000 per transaction.",
+  "transferOutTip": "Funds will be deducted immediately. Please verify the receiver before transferring.",
+  "transferInTip": "Incoming transfers arrive in real time and are available immediately.",
+  "statusSuccess": "Success",
+  "statusFailed": "Failed",
+  "statusProcessing": "Processing",
+  "typeDeposit": "Deposit",
+  "typeWithdraw": "Withdrawal",
+  "typeTransferOut": "Transfer Out",
+  "typeTransferIn": "Transfer In",
+  "holderLabel": "Cardholder",
+  "validityLabel": "Valid Thru",
+  "customerService": "Customer Service",
+  "privacyPolicy": "Privacy Policy",
+  "aboutWalletBao": "About Wallet Bao",
+  "settings": "Settings",
+  "userID": "ID: {userId}",
+  "{userId}@userID": {
+    "placeholders": {
+      "userId": {}
+    }
+  },
+  "done": "Done"
+}

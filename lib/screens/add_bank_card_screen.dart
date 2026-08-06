@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../l10n/app_localizations.dart';
+import '../models/bank_card.dart';
 import '../providers/wallet_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_dialogs.dart';
@@ -16,16 +18,41 @@ class _AddBankCardScreenState extends State<AddBankCardScreen> {
   final _bankNameController = TextEditingController();
   final _cardNumberController = TextEditingController();
   final _holderNameController = TextEditingController();
-  final _expiryController = TextEditingController();
   final _cvvController = TextEditingController();
+  String _selectedBank = '';
+  String _selectedValidity = '';
 
-  String _selectedBank = '中国银行';
-  final List<String> _bankList = [
-    '中国银行',
-    '工商银行',
-    '建设银行',
-    '招商银行',
-    '交通银行',
+  final List<String> _validityOptions = [
+    '01/26',
+    '02/26',
+    '03/26',
+    '04/26',
+    '05/26',
+    '06/26',
+    '07/26',
+    '08/26',
+    '09/26',
+    '10/26',
+    '11/26',
+    '12/26',
+    '01/27',
+    '02/27',
+    '03/27',
+    '04/27',
+    '05/27',
+    '06/27',
+    '07/27',
+    '08/27',
+    '09/27',
+    '10/27',
+    '11/27',
+    '12/27',
+    '01/28',
+    '02/28',
+    '03/28',
+    '04/28',
+    '05/28',
+    '06/28',
   ];
 
   @override
@@ -33,17 +60,17 @@ class _AddBankCardScreenState extends State<AddBankCardScreen> {
     _bankNameController.dispose();
     _cardNumberController.dispose();
     _holderNameController.dispose();
-    _expiryController.dispose();
     _cvvController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('添加银行卡'),
+        title: Text(l10n.addBankCard),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -52,242 +79,279 @@ class _AddBankCardScreenState extends State<AddBankCardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildBankSelector(),
+            _buildBankSelector(l10n),
+            if (_selectedBank == l10n.otherBank) ...[
+              const SizedBox(height: 16),
+              _buildTextField(
+                controller: _bankNameController,
+                label: l10n.enterBankName,
+                hintText: l10n.suchAsBankName,
+              ),
+            ],
             const SizedBox(height: 16),
-            _buildCardNumberInput(),
+            _buildTextField(
+              controller: _cardNumberController,
+              label: l10n.cardNumber,
+              hintText: l10n.enterCardNumber,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(19),
+              ],
+            ),
             const SizedBox(height: 16),
-            _buildHolderNameInput(),
+            _buildTextField(
+              controller: _holderNameController,
+              label: l10n.holderName,
+              hintText: l10n.enterHolderName,
+            ),
             const SizedBox(height: 16),
-            _buildExpiryAndCvvInput(),
-            const SizedBox(height: 16),
-            _buildSecurityInfo(),
-            const SizedBox(height: 32),
-            _buildSubmitButton(),
+            _buildValidityAndCvv(l10n),
+            const SizedBox(height: 20),
+            _buildTip(l10n.bankInfoEncryptedForPayment),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                onPressed: _handleSubmit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: Text(
+                  l10n.confirmAdd,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBankSelector() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '选择银行',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: _bankList.map((bank) {
-              final isSelected = _selectedBank == bank;
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _selectedBank = bank;
-                  });
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppTheme.primaryColor
-                        : AppTheme.surfaceColor,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isSelected
-                          ? AppTheme.primaryColor
-                          : Colors.transparent,
-                    ),
-                  ),
-                  child: Text(
-                    bank,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : AppTheme.textSecondary,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCardNumberInput() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '卡号',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _cardNumberController,
-            keyboardType: TextInputType.number,
-            maxLength: 19,
-            decoration: InputDecoration(
-              hintText: '请输入银行卡号',
-              counterText: '',
-              suffixIcon: const Icon(Icons.credit_card),
-            ),
-            inputFormatters: [
-              _CardNumberFormatter(),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHolderNameInput() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '持卡人姓名',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _holderNameController,
-            decoration: const InputDecoration(
-              hintText: '请输入持卡人姓名',
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildExpiryAndCvvInput() {
-    return Row(
+  Widget _buildBankSelector(AppLocalizations l10n) {
+    final bankOptions = [
+      l10n.bankBoc,
+      l10n.bankIcbc,
+      l10n.bankCcb,
+      l10n.bankCmb,
+      l10n.bankBocom,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '有效期',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _expiryController,
-                  keyboardType: TextInputType.number,
-                  maxLength: 5,
-                  decoration: const InputDecoration(
-                    hintText: 'MM/YY',
-                    counterText: '',
-                  ),
-                  inputFormatters: [
-                    _ExpiryDateFormatter(),
-                  ],
-                ),
-              ],
-            ),
+        Text(
+          l10n.selectBank,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: AppTheme.textPrimary,
           ),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'CVV',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _cvvController,
-                  keyboardType: TextInputType.number,
-                  maxLength: 3,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    hintText: '***',
-                    counterText: '',
-                    suffixIcon: Icon(Icons.visibility_off),
-                  ),
-                ),
-              ],
-            ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ...bankOptions.map((bank) => _buildBankChip(bank)),
+              _buildBankChip(l10n.otherBank),
+            ],
           ),
         ),
       ],
     );
   }
 
-  Widget _buildSecurityInfo() {
+  Widget _buildBankChip(String bank) {
+    final isSelected = _selectedBank == bank;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selectedBank = bank;
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppTheme.primaryColor.withOpacity(0.1)
+              : AppTheme.backgroundColor,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isSelected ? AppTheme.primaryColor : Colors.transparent,
+          ),
+        ),
+        child: Text(
+          bank,
+          style: TextStyle(
+            color: isSelected ? AppTheme.primaryColor : AppTheme.textPrimary,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    String? hintText,
+    TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppTheme.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: controller,
+            keyboardType: keyboardType,
+            inputFormatters: inputFormatters,
+            decoration: InputDecoration(
+              hintText: hintText,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide.none,
+              ),
+              filled: true,
+              fillColor: AppTheme.backgroundColor,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 14,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildValidityAndCvv(AppLocalizations l10n) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.validityPeriod,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    value: _selectedValidity.isEmpty ? null : _selectedValidity,
+                    hint: Text(
+                      l10n.pleaseSelectValidity,
+                      style: const TextStyle(color: AppTheme.hintColor),
+                    ),
+                    items: _validityOptions.map((e) {
+                      return DropdownMenuItem(
+                        value: e,
+                        child: Text(e),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedValidity = value ?? '';
+                      });
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.cvv,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: TextField(
+                  controller: _cvvController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(3),
+                  ],
+                decoration: InputDecoration(
+                    hintText: l10n.cvvPlaceholder,
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTip(String text) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppTheme.primaryColor.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
       ),
-      child: const Row(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.shield_outlined, color: AppTheme.primaryColor, size: 18),
-          SizedBox(width: 10),
+          const Icon(Icons.shield_outlined, size: 18, color: AppTheme.primaryColor),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '您的银行卡信息已加密保护，仅用于支付验证',
-              style: TextStyle(
+              text,
+              style: const TextStyle(
                 fontSize: 12,
                 color: AppTheme.textSecondary,
               ),
@@ -298,139 +362,60 @@ class _AddBankCardScreenState extends State<AddBankCardScreen> {
     );
   }
 
-  Widget _buildSubmitButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 50,
-      child: ElevatedButton(
-        onPressed: _handleSubmit,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppTheme.primaryColor,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-        child: const Text(
-          '确认添加',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
-      ),
-    );
-  }
-
   void _handleSubmit() {
-    final cardNumber = _cardNumberController.text.replaceAll(' ', '');
+    final l10n = AppLocalizations.of(context);
+    final bankName = _selectedBank == l10n.otherBank
+        ? _bankNameController.text.trim()
+        : _selectedBank;
+    final cardNumber = _cardNumberController.text.trim();
     final holderName = _holderNameController.text.trim();
-    final expiry = _expiryController.text.trim();
     final cvv = _cvvController.text.trim();
 
-    if (cardNumber.length != 16) {
-      showAppSnackBar(context, '请输入正确的16位卡号', isError: true);
+    if (bankName.isEmpty) {
+      showAppSnackBar(context, l10n.pleaseSelectBank, isError: true);
       return;
     }
 
-    if (holderName.isEmpty) {
-      showAppSnackBar(context, '请输入持卡人姓名', isError: true);
-      return;
-    }
-
-    if (!_isValidExpiry(expiry)) {
-      showAppSnackBar(context, '请输入正确的有效期（MM/YY）', isError: true);
+    if (cardNumber.length < 16) {
+      showAppSnackBar(context, l10n.enterCorrectCardNumber, isError: true);
       return;
     }
 
     if (cvv.length != 3) {
-      showAppSnackBar(context, '请输入正确的CVV', isError: true);
+      showAppSnackBar(context, l10n.enterCorrectCvv, isError: true);
       return;
     }
 
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(
-        child: CircularProgressIndicator(color: AppTheme.primaryColor),
-      ),
+    if (_selectedValidity.isEmpty) {
+      showAppSnackBar(context, l10n.pleaseSelectValidity, isError: true);
+      return;
+    }
+
+    final card = BankCard(
+      id: 'card_${DateTime.now().millisecondsSinceEpoch}',
+      bankName: bankName,
+      cardNumber: cardNumber,
+      holderName: holderName.isEmpty ? l10n.holderDefaultName : holderName,
+      expiryDate: _selectedValidity,
+      cvv: cvv,
+      cardType: l10n.debitCard,
     );
 
-    Future.delayed(const Duration(seconds: 1), () {
-      Navigator.pop(context);
+    final success = context.read<WalletProvider>().addBankCard(card);
 
-      final provider = context.read<WalletProvider>();
-      final success = provider.addBankCard(
-        bankName: _selectedBank,
-        cardNumber: cardNumber,
-        holderName: holderName,
-        expiryDate: expiry,
-        cvv: cvv,
+    if (success) {
+      showResultDialog(
+        context: context,
+        title: l10n.bankCardAddedSuccess(_selectedValidity),
+        isSuccess: true,
+        buttonText: l10n.done,
+        onButtonPressed: () {
+          Navigator.of(context).pop();
+          Navigator.of(context).pop();
+        },
       );
-
-      if (success) {
-        showAppSnackBar(context, '银行卡添加成功！');
-        Navigator.pop(context);
-      } else {
-        showAppSnackBar(context, '银行卡添加失败，请检查信息', isError: true);
-      }
-    });
-  }
-
-  bool _isValidExpiry(String expiry) {
-    if (expiry.length != 5) return false;
-    if (!expiry.contains('/')) return false;
-
-    final parts = expiry.split('/');
-    if (parts.length != 2) return false;
-
-    final month = int.tryParse(parts[0]);
-    final year = int.tryParse(parts[1]);
-
-    if (month == null || month < 1 || month > 12) return false;
-    if (year == null || year < 24 || year > 30) return false;
-
-    return true;
-  }
-}
-
-class _CardNumberFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    String text = newValue.text.replaceAll(' ', '');
-    if (text.length > 16) text = text.substring(0, 16);
-
-    final buffer = StringBuffer();
-    for (int i = 0; i < text.length; i++) {
-      buffer.write(text[i]);
-      if ((i + 1) % 4 == 0 && i + 1 < text.length) {
-        buffer.write(' ');
-      }
+    } else {
+      showAppSnackBar(context, l10n.bankCardAddFailed, isError: true);
     }
-
-    return TextEditingValue(
-      text: buffer.toString(),
-      selection: TextSelection.collapsed(offset: buffer.toString().length),
-    );
-  }
-}
-
-class _ExpiryDateFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    String text = newValue.text.replaceAll('/', '');
-    if (text.length > 4) text = text.substring(0, 4);
-
-    if (text.length > 2) {
-      text = '${text.substring(0, 2)}/${text.substring(2)}';
-    }
-
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
   }
 }

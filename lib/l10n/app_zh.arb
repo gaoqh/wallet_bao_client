@@ -1,0 +1,226 @@
+{
+  "@@locale": "zh",
+  "appTitle": "钱包宝",
+  "navHome": "首页",
+  "navTransactions": "交易",
+  "navBankCards": "银行卡",
+  "navProfile": "我的",
+  "welcomeBack": "欢迎回来，祝您使用愉快",
+  "accountBalance": "账户余额",
+  "availableBalance": "可用余额，实时更新",
+  "vip": "VIP",
+  "deposit": "存款",
+  "withdraw": "提款",
+  "transfer": "转账",
+  "bindCard": "绑卡",
+  "recentTransactions": "最近交易",
+  "viewAll": "查看全部",
+  "noTransactions": "暂无交易记录",
+  "simulateReceive": "模拟收到转账",
+  "amount": "金额",
+  "otherPersonName": "对方姓名",
+  "enterOtherPersonName": "请输入对方姓名",
+  "cancel": "取消",
+  "confirm": "确认",
+  "pleaseEnterValidAmount": "请输入有效金额",
+  "pleaseEnterOtherPersonName": "请输入对方姓名",
+  "receivedTransfer": "收到 ¥{amount} 转账",
+  "{amount}@receivedTransfer": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "currentBalance": "当前余额",
+  "rechargeAmount": "充值金额",
+  "selectPaymentCard": "选择支付银行卡",
+  "expectedArrivalTime": "预计到账时间：2小时内到账，实际以银行处理时间为准",
+  "confirmRecharge": "确认充值",
+  "singleRechargeLimit": "单次充值金额不能超过 ¥50,000",
+  "pleaseSelectPaymentCard": "请选择支付银行卡",
+  "confirmRechargeTitle": "确认充值",
+  "confirmRechargeMessage": "将向钱包宝充值 ¥{amount}，是否确认？",
+  "{amount}@confirmRechargeMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "rechargeSuccess": "充值成功",
+  "arrivedAmount": "已到账 ¥{amount}",
+  "{amount}@arrivedAmount": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "rechargeFailed": "充值失败",
+  "pleaseTryLater": "请稍后重试",
+  "withdrawableBalance": "可提现余额",
+  "withdrawAmount": "提现金额",
+  "withdrawExceedsBalance": "提现金额不可超过可用余额",
+  "insufficientAvailableBalance": "可用余额不足",
+  "withdrawAll": "全部提现",
+  "selectReceiveCard": "选择到账银行卡",
+  "handlingFee": "手续费",
+  "actualArrivalAmount": "实际到账金额",
+  "confirmWithdraw": "确认提现",
+  "confirmWithdrawWithAmount": "确认提现 ¥{amount}",
+  "{amount}@confirmWithdrawWithAmount": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "withdrawExceedsBalanceMsg": "提现金额不可超过可用余额¥{balance}",
+  "{balance}@withdrawExceedsBalanceMsg": {
+    "placeholders": {
+      "balance": {}
+    }
+  },
+  "withdrawAmountMustExceedFee": "提现金额需大于手续费¥{fee}",
+  "{fee}@withdrawAmountMustExceedFee": {
+    "placeholders": {
+      "fee": {}
+    }
+  },
+  "pleaseSelectReceiveCard": "请选择到账银行卡",
+  "confirmWithdrawTitle": "确认提现",
+  "confirmWithdrawMessage": "将从钱包宝提现 ¥{amount}（到账 ¥{netAmount}），是否确认？",
+  "{amount}@confirmWithdrawMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "{netAmount}@confirmWithdrawMessage": {
+    "placeholders": {
+      "netAmount": {}
+    }
+  },
+  "withdrawSuccess": "提现成功",
+  "arrivalIn2Hours": "预计2小时内到账\n到账金额 ¥{netAmount}",
+  "{netAmount}@arrivalIn2Hours": {
+    "placeholders": {
+      "netAmount": {}
+    }
+  },
+  "withdrawFailed": "提现失败",
+  "accountBalance": "账户余额",
+  "receiver": "收款人",
+  "phoneOrUsername": "手机号或用户名",
+  "enterPhoneOrUsername": "请输入手机号或用户名",
+  "verify": "验证",
+  "userExists": "用户存在",
+  "receiverVerified": "收款人验证成功",
+  "remark": "备注",
+  "addRemark": "添加备注（选填）",
+  "confirmTransfer": "确认转账",
+  "confirmTransferWithAmount": "确认转账 ¥{amount}",
+  "{amount}@confirmTransferWithAmount": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "enterPhoneOrUsername": "请输入手机号或用户名",
+  "userVerifiedSuccess": "用户验证成功",
+  "pleaseVerifyReceiverFirst": "请先验证收款人",
+  "insufficientBalanceForTransfer": "余额不足，无法转账",
+  "confirmTransferTitle": "确认转账",
+  "confirmTransferMessage": "将向 {receiver} 转账 ¥{amount}，是否确认？",
+  "{receiver}@confirmTransferMessage": {
+    "placeholders": {
+      "receiver": {}
+    }
+  },
+  "{amount}@confirmTransferMessage": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "transferSuccess": "转账成功",
+  "transferredAmount": "已向 {receiver} 转账 ¥{amount}",
+  "{receiver}@transferredAmount": {
+    "placeholders": {
+      "receiver": {}
+    }
+  },
+  "{amount}@transferredAmount": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "transferFailed": "转账失败",
+  "transactionRecords": "交易记录",
+  "searchTransaction": "搜索交易描述或对方信息",
+  "all": "全部",
+  "income": "收入",
+  "expense": "支出",
+  "refreshedLatestRecords": "已刷新最新交易记录",
+  "bankCardManagement": "银行卡管理",
+  "addNewBankCard": "添加新银行卡",
+  "bankInfoEncrypted": "您的银行卡信息已加密保护，请放心使用",
+  "confirmDelete": "确认删除",
+  "confirmDeleteMessage": "确定要删除 {bankName} 银行卡吗？此操作不可恢复。",
+  "{bankName}@confirmDeleteMessage": {
+    "placeholders": {
+      "bankName": {}
+    }
+  },
+  "bankCardDeleted": "银行卡已删除",
+  "addBankCard": "添加银行卡",
+  "selectBank": "选择银行",
+  "otherBank": "其他银行",
+  "enterBankName": "请输入开户行",
+  "suchAsBankName": "如：浦发银行",
+  "cardNumber": "卡号",
+  "enterCardNumber": "请输入银行卡号",
+  "holderName": "持卡人姓名",
+  "enterHolderName": "请输入持卡人姓名",
+  "validityPeriod": "有效期",
+  "pleaseSelectValidity": "请选择有效期",
+  "cvv": "CVV",
+  "bankInfoEncryptedForPayment": "您的银行卡信息已加密保护，仅用于支付验证",
+  "confirmAdd": "确认添加",
+  "pleaseSelectBank": "请选择开户行",
+  "enterCorrectCardNumber": "请输入正确的16位卡号",
+  "enterHolderName": "请输入持卡人姓名",
+  "enterCorrectCvv": "请输入正确的CVV",
+  "bankCardAddedSuccess": "银行卡添加成功！有效期至 {expiry}",
+  "{expiry}@bankCardAddedSuccess": {
+    "placeholders": {
+      "expiry": {}
+    }
+  },
+  "bankCardAddFailed": "银行卡添加失败，请检查信息",
+  "transactionDetail": "交易详情",
+  "transactionType": "交易类型",
+  "transactionDesc": "交易描述",
+  "transactionAmount": "交易金额",
+  "transactionTime": "交易时间",
+  "counterpartyInfo": "对方信息",
+  "relatedBankCard": "关联银行卡",
+  "transactionRemark": "备注",
+  "transactionStatus": "交易状态",
+  "transactionId": "交易单号",
+  "friendlyReminder": "温馨提示",
+  "depositTip": "充值资金通常2小时内到账，具体时间以银行处理为准。如有问题请联系客服。",
+  "withdrawTip": "提现资金通常2小时内到账，单笔最高提现限额 ¥50,000。如有问题请联系客服。",
+  "transferOutTip": "转账成功后资金将立即扣除。请在转账前确认收款人信息无误。",
+  "transferInTip": "收到的转账资金将实时到账，可立即用于消费或提现。",
+  "statusSuccess": "成功",
+  "statusFailed": "失败",
+  "statusProcessing": "处理中",
+  "typeDeposit": "充值",
+  "typeWithdraw": "提现",
+  "typeTransferOut": "转账支出",
+  "typeTransferIn": "转账收入",
+  "holderLabel": "持卡人",
+  "validityLabel": "有效期",
+  "customerService": "客服中心",
+  "privacyPolicy": "隐私政策",
+  "aboutWalletBao": "关于钱包宝",
+  "settings": "设置",
+  "userID": "ID: {userId}",
+  "{userId}@userID": {
+    "placeholders": {
+      "userId": {}
+    }
+  },
+  "done": "完成"
+}

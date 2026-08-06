@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../models/bank_card.dart';
 
 class BankCardWidget extends StatelessWidget {
@@ -17,6 +18,7 @@ class BankCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -92,8 +94,8 @@ class BankCardWidget extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      '持卡人',
+                    Text(
+                      l10n.holderLabel,
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 10,
@@ -113,8 +115,8 @@ class BankCardWidget extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Text(
-                      '有效期',
+                    Text(
+                      l10n.validityLabel,
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 10,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 
 class TrendChart extends StatefulWidget {
@@ -22,6 +23,7 @@ class _TrendChartState extends State<TrendChart> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final maxValue = [...widget.incomeData, ...widget.expenseData]
       .reduce((a, b) => a > b ? a : b);
     final adjustedMax = maxValue == 0 ? 100.0 : maxValue * 1.2;
@@ -36,11 +38,11 @@ class _TrendChartState extends State<TrendChart> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              '近7天流水趋势',
-              style: TextStyle(
+              l10n.trend7Days,
+              style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimary,
@@ -61,7 +63,7 @@ class _TrendChartState extends State<TrendChart> {
           const SizedBox(height: 8),
           _buildXAxis(),
           const SizedBox(height: 8),
-          _buildLegend(),
+          _buildLegend(l10n),
         ],
       ),
     );
@@ -96,6 +98,19 @@ class _TrendChartState extends State<TrendChart> {
     }).toList();
 
     return GestureDetector(
+      onTapDown: (details) {
+        final box = context.findRenderObject() as RenderBox;
+        final localX = details.localPosition.dx / box.size.width;
+        final index = (localX * (widget.labels.length - 1)).round();
+        final clamped = index.clamp(0, widget.labels.length - 1);
+        setState(() {
+          if (_selectedIndex == clamped) {
+            _selectedIndex = null;
+          } else {
+            _selectedIndex = clamped;
+          }
+        });
+      },
       onLongPressStart: (details) {
         final box = context.findRenderObject() as RenderBox;
         final localX = details.localPosition.dx / box.size.width;
@@ -129,6 +144,7 @@ class _TrendChartState extends State<TrendChart> {
   }
 
   Widget _buildTooltip(double maxValue) {
+    final l10n = AppLocalizations.of(context);
     final index = _selectedIndex!;
     final income = widget.incomeData[index];
     final expense = widget.expenseData[index];
@@ -176,8 +192,8 @@ class _TrendChartState extends State<TrendChart> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                const Text(
-                  '收入 ',
+                Text(
+                  '${l10n.incomeLabel} ',
                   style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
                 ),
                 Text(
@@ -198,8 +214,8 @@ class _TrendChartState extends State<TrendChart> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                const Text(
-                  '支出 ',
+                Text(
+                  '${l10n.expenseLabel} ',
                   style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
                 ),
                 Text(
@@ -230,13 +246,13 @@ class _TrendChartState extends State<TrendChart> {
     );
   }
 
-  Widget _buildLegend() {
+  Widget _buildLegend(AppLocalizations l10n) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _buildLegendItem(AppTheme.incomeColor, '收入'),
+        _buildLegendItem(AppTheme.incomeColor, l10n.incomeLabel),
         const SizedBox(width: 24),
-        _buildLegendItem(AppTheme.expenseColor, '支出'),
+        _buildLegendItem(AppTheme.expenseColor, l10n.expenseLabel),
       ],
     );
   }

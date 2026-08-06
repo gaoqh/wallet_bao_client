@@ -1,40 +1,26 @@
 import '../models/transaction.dart';
-import '../models/bank_card.dart';
 
-class MockDataService {
-  MockDataService._();
+/// 模拟交易数据服务
+/// 提供初始交易流水列表及账户初始余额
+class MockTransactionService {
+  MockTransactionService._();
 
-  static final BankCard _bankCard1 = BankCard(
-    id: 'card_001',
-    bankName: '中国银行',
-    cardNumber: '6217001234567890',
-    holderName: '张三',
-    expiryDate: '12/28',
-    cvv: '123',
-    cardType: '储蓄卡',
-  );
+  /// 账户初始余额（单位：元）
+  static const double initialBalance = 8888.88;
 
-  static final BankCard _bankCard2 = BankCard(
-    id: 'card_002',
-    bankName: '工商银行',
-    cardNumber: '6222020987654321',
-    holderName: '张三',
-    expiryDate: '08/27',
-    cvv: '456',
-    cardType: '储蓄卡',
-  );
-
-  static final List<BankCard> initialBankCards = [_bankCard1, _bankCard2];
-
+  /// 生成初始交易流水（共15条）
+  /// 涵盖充值、提现、转账三大类，状态包括成功/失败/处理中
+  /// 所有交易时间均为当前时间之前，避免出现未来时间
   static List<Transaction> generateInitialTransactions() {
     final now = DateTime.now();
     return [
+      // —— 当天交易（使用相对时间，确保在当前时刻之前） ——
       Transaction(
         id: 'tx_001',
         type: TransactionType.deposit,
         description: '充值成功',
         amount: 500.00,
-        date: DateTime(now.year, now.month, now.day, 9, 15),
+        date: now.subtract(const Duration(hours: 2)),
         status: '成功',
         bankName: '中国银行(*7890)',
       ),
@@ -43,7 +29,7 @@ class MockDataService {
         type: TransactionType.transferOut,
         description: '转账给李四',
         amount: 200.00,
-        date: DateTime(now.year, now.month, now.day, 11, 30),
+        date: now.subtract(const Duration(hours: 4)),
         status: '成功',
         counterparty: '138****5678',
         note: '午餐AA',
@@ -51,10 +37,10 @@ class MockDataService {
       Transaction(
         id: 'tx_003',
         type: TransactionType.withdraw,
-        description: '提现成功',
+        description: '提现失败',
         amount: 300.00,
-        date: DateTime(now.year, now.month, now.day, 14, 45),
-        status: '成功',
+        date: now.subtract(const Duration(hours: 6)),
+        status: '失败',
         bankName: '工商银行(*4321)',
       ),
       Transaction(
@@ -62,11 +48,12 @@ class MockDataService {
         type: TransactionType.transferIn,
         description: '收到转账',
         amount: 88.00,
-        date: DateTime(now.year, now.month, now.day, 16, 20),
+        date: now.subtract(const Duration(hours: 8)),
         status: '成功',
         counterparty: '王小明',
         note: '购物退款',
       ),
+      // —— 昨日交易 ——
       Transaction(
         id: 'tx_005',
         type: TransactionType.deposit,
@@ -79,13 +66,14 @@ class MockDataService {
       Transaction(
         id: 'tx_006',
         type: TransactionType.transferOut,
-        description: '转账给赵六',
+        description: '转账处理中',
         amount: 66.00,
         date: DateTime(now.year, now.month, now.day - 1, 14, 15),
-        status: '成功',
+        status: '处理中',
         counterparty: '139****1234',
         note: '',
       ),
+      // —— 前天交易 ——
       Transaction(
         id: 'tx_007',
         type: TransactionType.withdraw,
@@ -105,13 +93,14 @@ class MockDataService {
         counterparty: '李经理',
         note: '项目奖金',
       ),
+      // —— 3天前交易 ——
       Transaction(
         id: 'tx_009',
         type: TransactionType.deposit,
-        description: '充值成功',
+        description: '充值失败',
         amount: 200.00,
         date: DateTime(now.year, now.month, now.day - 3, 11, 20),
-        status: '成功',
+        status: '失败',
         bankName: '中国银行(*7890)',
       ),
       Transaction(
@@ -124,6 +113,7 @@ class MockDataService {
         counterparty: '137****8888',
         note: '奶茶钱',
       ),
+      // —— 5天前交易 ——
       Transaction(
         id: 'tx_011',
         type: TransactionType.withdraw,
@@ -136,13 +126,14 @@ class MockDataService {
       Transaction(
         id: 'tx_012',
         type: TransactionType.transferIn,
-        description: '收到转账',
+        description: '转账处理中',
         amount: 300.00,
         date: DateTime(now.year, now.month, now.day - 5, 14, 50),
-        status: '成功',
+        status: '处理中',
         counterparty: '周八',
         note: '房租',
       ),
+      // —— 7天前交易 ——
       Transaction(
         id: 'tx_013',
         type: TransactionType.deposit,
@@ -162,6 +153,7 @@ class MockDataService {
         counterparty: '135****6666',
         note: '',
       ),
+      // —— 10天前交易 ——
       Transaction(
         id: 'tx_015',
         type: TransactionType.withdraw,
@@ -173,6 +165,4 @@ class MockDataService {
       ),
     ];
   }
-
-  static const double initialBalance = 8888.88;
 }

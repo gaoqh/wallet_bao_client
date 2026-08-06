@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../models/transaction.dart';
 import '../theme/app_theme.dart';
 
@@ -12,8 +13,58 @@ class TransactionTile extends StatelessWidget {
     this.onTap,
   });
 
+  Color get _statusColor {
+    switch (transaction.status) {
+      case '成功':
+        return AppTheme.incomeColor;
+      case '失败':
+        return AppTheme.expenseColor;
+      case '处理中':
+        return Colors.orange;
+      default:
+        return AppTheme.hintColor;
+    }
+  }
+
+  String _getLocalizedStatus(AppLocalizations l10n) {
+    switch (transaction.status) {
+      case '成功':
+        return l10n.statusSuccess;
+      case '失败':
+        return l10n.statusFailed;
+      case '处理中':
+        return l10n.statusProcessing;
+      default:
+        return transaction.status;
+    }
+  }
+
+  String _getLocalizedDescription(AppLocalizations l10n) {
+    switch (transaction.description) {
+      case '充值成功':
+        return l10n.descDepositSuccess;
+      case '提现成功':
+        return l10n.descWithdrawSuccess;
+      case '充值失败':
+        return l10n.descDepositFailed;
+      case '提现失败':
+        return l10n.descWithdrawFailed;
+      case '收到转账':
+        return l10n.descReceivedTransfer;
+      case '转账处理中':
+        return l10n.descTransferProcessing;
+      default:
+        if (transaction.description.startsWith('转账给')) {
+          final counterparty = transaction.description.substring(3);
+          return l10n.descTransferTo(counterparty);
+        }
+        return transaction.description;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -43,7 +94,7 @@ class TransactionTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      transaction.description,
+                      _getLocalizedDescription(l10n),
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
@@ -68,7 +119,7 @@ class TransactionTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '${transaction.isIncome ? '+' : '-'}¥${transaction.amount.toStringAsFixed(2)}',
+                    '${transaction.isIncome ? '+' : '-'}¥${AppTheme.formatAmount(transaction.amount)}',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -82,18 +133,14 @@ class TransactionTile extends StatelessWidget {
                       vertical: 1,
                     ),
                     decoration: BoxDecoration(
-                      color: transaction.status == '成功'
-                          ? AppTheme.incomeColor.withOpacity(0.1)
-                          : AppTheme.hintColor.withOpacity(0.1),
+                      color: _statusColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      transaction.status,
+                      _getLocalizedStatus(l10n),
                       style: TextStyle(
                         fontSize: 10,
-                        color: transaction.status == '成功'
-                            ? AppTheme.incomeColor
-                            : AppTheme.hintColor,
+                        color: _statusColor,
                       ),
                     ),
                   ),

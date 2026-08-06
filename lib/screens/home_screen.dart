@@ -1,23 +1,85 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/wallet_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/trend_chart.dart';
 import '../widgets/transaction_tile.dart';
 import '../widgets/app_dialogs.dart';
+import '../widgets/input_formatters.dart';
 import 'transaction_detail_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final ScrollController _scrollController = ScrollController();
+  bool _isHeaderVisible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updateStatusBar();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
+    );
+    super.dispose();
+  }
+
+  void _onScroll() {
+    final threshold = 120.0;
+    final shouldShowHeader = _scrollController.offset < threshold;
+    if (shouldShowHeader != _isHeaderVisible) {
+      _isHeaderVisible = shouldShowHeader;
+      _updateStatusBar();
+    }
+  }
+
+  void _updateStatusBar() {
+    SystemChrome.setSystemUIOverlayStyle(
+      _isHeaderVisible
+          ? const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: Brightness.light,
+              statusBarBrightness: Brightness.dark,
+            )
+          : const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: Brightness.dark,
+              statusBarBrightness: Brightness.light,
+            ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       body: SingleChildScrollView(
+        controller: _scrollController,
         child: Column(
           children: [
             _buildHeader(context),
+            const SizedBox(height: 10),
             Transform.translate(
               offset: const Offset(0, -30),
               child: _buildBalanceCard(context),
@@ -28,6 +90,7 @@ class HomeScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   children: [
+                    const SizedBox(height: 12),
                     _buildQuickActions(context),
                     const SizedBox(height: 16),
                     _buildTrendSection(context),
@@ -45,13 +108,14 @@ class HomeScreen extends StatelessWidget {
         onPressed: () => _showReceiveTransferDialog(context),
         backgroundColor: AppTheme.accentColor,
         icon: const Icon(Icons.add),
-        label: const Text('模拟收到转账'),
+        label: Text(l10n.simulateReceive),
       ),
     );
   }
 
   Widget _buildHeader(BuildContext context) {
     final provider = context.watch<WalletProvider>();
+    final l10n = AppLocalizations.of(context);
     return Container(
       height: 180,
       decoration: const BoxDecoration(
@@ -93,9 +157,9 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      '欢迎回来，祝您使用愉快',
-                      style: TextStyle(
+                    Text(
+                      l10n.welcomeBack,
+                      style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 13,
                       ),
@@ -113,6 +177,7 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildBalanceCard(BuildContext context) {
     final provider = context.watch<WalletProvider>();
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
@@ -133,9 +198,9 @@ class HomeScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Text(
-                  '账户余额',
-                  style: TextStyle(
+                Text(
+                  l10n.accountBalance,
+                  style: const TextStyle(
                     fontSize: 14,
                     color: AppTheme.textSecondary,
                   ),
@@ -150,9 +215,9 @@ class HomeScreen extends StatelessWidget {
                     color: AppTheme.primaryColor.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text(
-                    'VIP',
-                    style: TextStyle(
+                  child: Text(
+                    l10n.vip,
+                    style: const TextStyle(
                       fontSize: 12,
                       color: AppTheme.primaryColor,
                       fontWeight: FontWeight.w600,
@@ -165,16 +230,8 @@ class HomeScreen extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                const Text(
-                  '¥ ',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
                 Text(
-                  provider.balance.toStringAsFixed(2),
+                  AppTheme.formatAmountWithSymbol(provider.balance),
                   style: const TextStyle(
                     fontSize: 36,
                     fontWeight: FontWeight.bold,
@@ -185,9 +242,9 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
-              '可用余额，实时更新',
-              style: TextStyle(
+            Text(
+              l10n.availableBalance,
+              style: const TextStyle(
                 fontSize: 12,
                 color: AppTheme.hintColor,
               ),
@@ -199,6 +256,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildQuickActions(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -211,28 +269,28 @@ class HomeScreen extends StatelessWidget {
           _buildQuickAction(
             context,
             icon: Icons.account_balance_wallet,
-            label: '存款',
+            label: l10n.deposit,
             color: Colors.blue,
             onTap: () => Navigator.pushNamed(context, '/deposit'),
           ),
           _buildQuickAction(
             context,
             icon: Icons.money_off,
-            label: '提款',
+            label: l10n.withdraw,
             color: Colors.orange,
             onTap: () => Navigator.pushNamed(context, '/withdraw'),
           ),
           _buildQuickAction(
             context,
             icon: Icons.send,
-            label: '转账',
+            label: l10n.transfer,
             color: Colors.purple,
             onTap: () => Navigator.pushNamed(context, '/transfer'),
           ),
           _buildQuickAction(
             context,
             icon: Icons.credit_card,
-            label: '绑卡',
+            label: l10n.bindCard,
             color: Colors.teal,
             onTap: () => Navigator.pushNamed(context, '/add_bank_card'),
           ),
@@ -289,6 +347,7 @@ class HomeScreen extends StatelessWidget {
   Widget _buildRecentTransactions(BuildContext context) {
     final provider = context.watch<WalletProvider>();
     final recent = provider.getRecentTransactions(limit: 5);
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -298,13 +357,13 @@ class HomeScreen extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  '最近交易',
-                  style: TextStyle(
+                Text(
+                  l10n.recentTransactions,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimary,
@@ -312,12 +371,11 @@ class HomeScreen extends StatelessWidget {
                 ),
                 GestureDetector(
                   onTap: () {
-                    final nav = Navigator.of(context);
-                    nav.popUntil((route) => route.isFirst);
+                    Navigator.pushNamed(context, '/transactions');
                   },
-                  child: const Text(
-                    '查看全部',
-                    style: TextStyle(
+                  child: Text(
+                    l10n.viewAll,
+                    style: const TextStyle(
                       fontSize: 13,
                       color: AppTheme.primaryColor,
                     ),
@@ -353,11 +411,11 @@ class HomeScreen extends StatelessWidget {
             );
           }),
           if (recent.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(32),
+            Padding(
+              padding: const EdgeInsets.all(32),
               child: Text(
-                '暂无交易记录',
-                style: TextStyle(color: AppTheme.hintColor),
+                l10n.noTransactions,
+                style: const TextStyle(color: AppTheme.hintColor),
               ),
             ),
         ],
@@ -366,55 +424,89 @@ class HomeScreen extends StatelessWidget {
   }
 
   void _showReceiveTransferDialog(BuildContext context) {
-    final amountController = TextEditingController();
-    final counterpartyController = TextEditingController();
-
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      barrierDismissible: true,
+      builder: (context) => const _TransferDialog(),
+    );
+  }
+}
+
+class _TransferDialog extends StatefulWidget {
+  const _TransferDialog();
+
+  @override
+  State<_TransferDialog> createState() => _TransferDialogState();
+}
+
+class _TransferDialogState extends State<_TransferDialog> {
+  final _amountController = TextEditingController();
+  final _counterpartyController = TextEditingController();
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    _counterpartyController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
         ),
-        title: const Text(
-          '模拟收到转账',
-          style: TextStyle(fontWeight: FontWeight.w600),
+        title: Text(
+          l10n.simulateReceive,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
-              controller: amountController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: '金额',
+              controller: _amountController,
+              keyboardType: TextInputType.text,
+              inputFormatters: [
+                AmountInputFormatter(),
+              ],
+              decoration: InputDecoration(
+                labelText: l10n.amount,
                 prefixText: '¥ ',
               ),
             ),
             const SizedBox(height: 12),
             TextField(
-              controller: counterpartyController,
-              decoration: const InputDecoration(
-                labelText: '对方姓名',
-                hintText: '请输入对方姓名',
+              controller: _counterpartyController,
+              decoration: InputDecoration(
+                labelText: l10n.otherPersonName,
+                hintText: l10n.enterOtherPersonName,
               ),
             ),
           ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('取消', style: TextStyle(color: AppTheme.hintColor)),
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: Text(l10n.cancel,
+                style: const TextStyle(color: AppTheme.hintColor)),
           ),
           ElevatedButton(
             onPressed: () {
-              final amount = double.tryParse(amountController.text) ?? 0;
-              final counterparty = counterpartyController.text.trim();
+              final amount =
+                  double.tryParse(_amountController.text) ?? 0;
+              final counterparty =
+                  _counterpartyController.text.trim();
               if (amount <= 0) {
-                showAppSnackBar(context, '请输入有效金额', isError: true);
+                showAppSnackBar(context, l10n.pleaseEnterValidAmount,
+                    isError: true);
                 return;
               }
               if (counterparty.isEmpty) {
-                showAppSnackBar(context, '请输入对方姓名', isError: true);
+                showAppSnackBar(context, l10n.pleaseEnterOtherPersonName,
+                    isError: true);
                 return;
               }
               Navigator.pop(context);
@@ -423,16 +515,16 @@ class HomeScreen extends StatelessWidget {
                 amount: amount,
                 counterparty: counterparty,
               );
-              showAppSnackBar(context, '收到 ¥${amount.toStringAsFixed(2)} 转账');
+              showAppSnackBar(
+                  context, l10n.receivedTransfer(amount));
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryColor,
               foregroundColor: Colors.white,
             ),
-            child: const Text('确认'),
+            child: Text(l10n.confirm),
           ),
         ],
-      ),
-    );
+      );
   }
 }
